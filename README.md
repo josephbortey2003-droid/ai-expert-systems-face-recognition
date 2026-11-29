@@ -14,7 +14,7 @@ It is trained with **Ultralytics YOLO** on the **Ultralytics Platform** and serv
 | Stage | What happens | Where |
 |---|---|---|
 | 1. Data collection | 500+ images of me: photos plus frames taken from my own videos, in many places, lighting conditions, angles and expressions | `face_project/prepare_dataset.py` |
-| 2. Annotation | One **tight bounding box per image around my face, forehead to chin**, label `Joseph_Bortey`. Other people's faces are left unlabelled so the model learns they are *not* me | same script + manual review |
+| 2. Annotation | One **tight bounding box per image around my face, forehead to chin**, label `Joseph_Bortey`. Other people's faces are labelled `Other_Person` | same script + manual review |
 | 3. Negatives | A small share of "background" images (other people / no face) with empty label files, to reduce false detections | same script |
 | 4. Split | 80 % train / 20 % validation, split **by source video/photo** so near-identical frames never appear in both sets | same script |
 | 5. Training | YOLO object-detection model on the Ultralytics Platform | Ultralytics Platform |
@@ -37,13 +37,29 @@ It is trained with **Ultralytics YOLO** on the **Ultralytics Platform** and serv
 ### Dataset format (YOLO)
 ```
 dataset/
-  data.yaml            # names: {0: Joseph_Bortey}
+  data.yaml            # names: {0: Joseph_Bortey, 1: Other_Person}
   images/train/*.jpg   images/val/*.jpg
   labels/train/*.txt   labels/val/*.txt   # "0 x_center y_center width height" (0-1, relative)
 ```
 
-### Results
-_To be filled in after training: dataset size, mAP50, precision, recall, inference link._
+### Results (Nov 29 2026)
+
+**Inference link:** https://josephbortey2003-droid.github.io/face-recognition-demo/
+Upload a photo or use the webcam. My face is labelled **Joseph_Bortey** (green); everyone else is numbered **Person 1, Person 2, …** (orange), left to right, and keeps the same number while they stay in view on the webcam. The model runs entirely in the browser (ONNX Runtime Web), so photos are never uploaded.
+
+Two classes: `0 Joseph_Bortey`, `1 Other_Person`. Trained on the Ultralytics Platform (private dataset and project).
+
+| Version | Model | Data | mAP50 | Precision | Recall | Joseph recognised | Others wrongly called Joseph |
+|---|---|---|---|---|---|---|---|
+| v1 | YOLO26n | 740 imgs; "others" only from my own clips | 89.8% | 77.0% | 85.6% | 94% | **29%** |
+| **v2 (deployed)** | **YOLO26n** | **1,190 imgs / 1,562 faces; + 450 WIDER FACE photos as Other_Person** | **93.7%** | **95.3%** | **86.7%** | **84%** | **0.4%** |
+| v3 | YOLO26s | same as v2 | 92.0% | 96.3% | 84.0% | 77% | 0.4% |
+
+**What I learned:** v1 looked accurate (89.8% mAP50) but its confusion matrix showed it called 29% of other people "Joseph", because its "other person" examples came from only three videos. Adding varied faces from WIDER FACE (61 scene types) cut that to 0.4% (v2). A bigger model (v3) did not help, so the remaining weakness is data, not model size: some of my low-resolution WhatsApp video frames (640x360) are labelled Other_Person. The next fix is more full-resolution clips of me.
+
+**Privacy:** the face images (mine, my friends', WIDER FACE) are **not** in this public repository. The dataset is private on Ultralytics and shared with my lecturer through Google Drive.
+
+**Pipeline scripts:** `prepare_dataset.py` (my face, YuNet + SFace identity check), `add_others.py` (other people in my clips -> Other_Person), `add_wider.py` (WIDER FACE val -> Other_Person, every face in an image labelled), `review_sheets.py` / `review_sheets2.py` (contact sheets; every box was checked by eye).
 
 ---
 
