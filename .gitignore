@@ -6,3 +6,9 @@ face_project/models/
 face_project/review/
 *.zip
 face_project/rejected/
+# face images (me + friends) never go in this public repo — they live in Google Drive / Ultralytics (private)
+face_project/dataset*/
+face_project/review*/
+face_project/rejected*/
+face_project/upload_parts/
+face_project/*.jpg
