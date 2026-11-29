@@ -44,7 +44,9 @@ dataset/
 
 ### Results (Nov 29 2026)
 
-**Inference link:** https://josephbortey2003-droid.github.io/face-recognition-demo/
+**Web app (Vercel):** https://face-recognition-demo-black.vercel.app/  
+**Mobile app:** the same link is an installable app (PWA): open it on a phone and tap *Install app* / *Add to Home screen*; it then works offline and uses the phone camera.  
+**Mirror (GitHub Pages):** https://josephbortey2003-droid.github.io/face-recognition-demo/
 Upload a photo or use the webcam. My face is labelled **Joseph_Bortey** (green); everyone else is numbered **Person 1, Person 2, …** (orange), left to right, and keeps the same number while they stay in view on the webcam. The model runs entirely in the browser (ONNX Runtime Web), so photos are never uploaded.
 
 Two classes: `0 Joseph_Bortey`, `1 Other_Person`. Trained on the Ultralytics Platform (private dataset and project).
