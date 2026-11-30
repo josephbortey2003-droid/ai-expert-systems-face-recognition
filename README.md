@@ -32,7 +32,7 @@ It is trained with **Ultralytics YOLO** on the **Ultralytics Platform** and serv
 2. **Face identification** — OpenCV **SFace** turns each face into a 128-number "face fingerprint" (embedding). It is compared with fingerprints from my reference selfies using **cosine similarity**. Faces above the threshold are me; others are ignored. Images with an *uncertain* face are skipped instead of guessed.
 3. **Box tightening** — the detector box is adjusted to cover forehead-to-chin.
 4. **Quality filters** — blurry frames (low Laplacian variance) and near-duplicate frames (perceptual hash) are dropped.
-5. **Human review** — every box is checked on contact sheets before upload; wrong boxes are fixed or removed.
+5. **Human review** — boxes are reviewed on contact sheets, with AI assistance, before upload; wrong boxes are fixed or removed.
 
 ### Dataset format (YOLO)
 ```
@@ -59,9 +59,9 @@ Two classes: `0 Joseph_Bortey`, `1 Other_Person`. Trained on the Ultralytics Pla
 
 **What I learned:** v1 looked accurate (89.8% mAP50) but its confusion matrix showed it called 29% of other people "Joseph", because its "other person" examples came from only three videos. Adding varied faces from WIDER FACE (61 scene types) cut that to 0.4% (v2). A bigger model (v3) did not help, so the remaining weakness is data, not model size: some of my low-resolution WhatsApp video frames (640x360) are labelled Other_Person. The next fix is more full-resolution clips of me.
 
-**Privacy:** the face images (mine, my friends', WIDER FACE) are **not** in this public repository. The dataset is private on Ultralytics and shared with my lecturer through Google Drive.
+**Privacy:** the face images (mine, my friends', WIDER FACE) are **not** in this public repository. The dataset is private on Ultralytics.
 
-**Pipeline scripts:** `prepare_dataset.py` (my face, YuNet + SFace identity check), `add_others.py` (other people in my clips -> Other_Person), `add_wider.py` (WIDER FACE val -> Other_Person, every face in an image labelled), `review_sheets.py` / `review_sheets2.py` (contact sheets; every box was checked by eye).
+**Pipeline scripts:** `prepare_dataset.py` (my face, YuNet + SFace identity check), `add_others.py` (other people in my clips -> Other_Person), `add_wider.py` (WIDER FACE val -> Other_Person, every face in an image labelled), `review_sheets.py` / `review_sheets2.py` (contact sheets; boxes were reviewed on contact sheets).
 
 ---
 
